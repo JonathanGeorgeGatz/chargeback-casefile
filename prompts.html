@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Chargeback Casefile — the exact prompts</title>
+<style>
+:root{--bg:#efe9db;--surface:#f8f4ea;--ink:#2b2619;--mute:#6b6350;--line:#d9d0b8;--brand:#2f7a4d}
+@media (prefers-color-scheme:dark){:root{--bg:#17150f;--surface:#201d14;--ink:#ece5d3;--mute:#aea684;--line:#38331f}}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;max-width:900px;margin:0 auto;padding:30px 20px 70px}
+h1{font-size:26px} .sub{color:var(--mute);font-size:14.5px;margin:6px 0 22px}
+section{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:18px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+h2{font-size:17px;margin:0}
+button{font:14px/1 inherit;font-weight:700;padding:10px 16px;border-radius:9px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;white-space:nowrap}
+button.done{filter:brightness(.85)}
+pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:color-mix(in srgb,var(--surface) 70%,var(--bg));border:1px solid var(--line);border-radius:9px;padding:12px 14px}
+a{color:var(--brand)}
+</style></head><body>
+<h1>The Chargeback Casefile — the exact prompts</h1>
+<div class="sub">Word for word, as sent in the episode. Prompt 1 asks the question I started with — the wrong one. Prompt 2 asks the right one and gets a zealot. Prompt 3 is the rulebook. The tool itself: <a href="tool.html">open it here</a> · <a href="Chargeback_Casefile_KIT.zip">download everything (zip)</a></div>
+<section><div class="head"><h2>Prompt 1 — the wrong question</h2><button data-t="p1">Copy this prompt</button></div><pre id="p1">Build me a single HTML file I can open in my browser, no internet, no account, that tells me
+what chargebacks cost my shop this year.
+
+What it's for: I run a small online store. My card processor lets me download a disputes export
+as CSV, with columns: Dispute, Opened, Order, Amount, Reason, Status, Respond By, Responded On,
+Fee. Status is open, won, lost, or accepted.
+
+What I want out: the total dollars disputed, how many I won and lost, my win rate, and the fees
+it cost me. Give me the bottom line in plain words.</pre></section>
+<section><div class="head"><h2>Prompt 2 — the real question</h2><button data-t="p2">Copy this prompt</button></div><pre id="p2">I asked you the wrong question. Knowing what disputes cost me tells me nothing I can act on —
+what I need to know is which of these losses were my own doing, and which open ones I can still
+do something about.
+
+Add my orders export (CSV: Order, Date, Customer, Item, Amount, Refunded On, Refund Amount) and
+match every dispute to the order behind it. Find:
+- disputes I lost where I had ALREADY refunded that same order — the sale went out the door
+  twice, refund and chargeback;
+- disputes I lost where no response was ever filed, and ones where the response went in after
+  the respond-by deadline;
+- disputes claiming more money than the order was ever worth;
+- open disputes sorted by their respond-by dates, so I fight the ones that are about to expire.</pre></section>
+<section><div class="head"><h2>Prompt 3 — the rulebook</h2><button data-t="p3">Copy this prompt</button></div><pre id="p3">Now rewrite it against the written rules below. They are a contract: if the code and the rules
+disagree, the code is wrong.
+
+- Money lives in integer cents from parse to total. Dates must be real calendar dates — a
+  February 30th is refused, not guessed at.
+- Every kept dispute gets EXACTLY ONE verdict, tested in a fixed order: no order on file (parked
+  loud, never in the total); refunded-and-lost ("paid twice", counting only the dollars that
+  actually went out twice); lost with no response; answered past the deadline; disputed above
+  the order's amount (the excess only); then the quiet shelves — lost on the merits, won,
+  conceded on purpose, and open.
+- A refund issued on or before the open date always pairs with its dispute; one issued up to N
+  days after is a dial I can see (strict / 7 / 30).
+- A duplicated dispute id is HELD on its own shelf — shown once, counted once. A row that can't
+  be parsed is refused and listed with its file name and line number. Never guess.
+- Open disputes make an action list: overdue first, then due inside my horizon dial, each marked
+  when my own files already hold the evidence (I refunded that order). A small-claims floor dial
+  can shelve the ones my hour costs more than.
+- The page audits itself on every run: rows in = kept + held + refused, for both files; every
+  dispute judged exactly once; the preventable total re-added from the findings to the cent; and
+  the same answer to the cent with the rows fed in scrambled. If more than one row in ten of a
+  file is refused, print DO NOT TRUST THIS AUDIT and withhold the findings instead of guessing.</pre></section>
+<script>
+for(const b of document.querySelectorAll('button[data-t]')) b.addEventListener('click',()=>{
+  const ta=document.createElement('textarea');ta.value=document.getElementById(b.dataset.t).textContent;document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy')}catch(e){}
+  document.body.removeChild(ta);b.textContent='Copied';b.classList.add('done');
+  setTimeout(()=>{b.textContent='Copy this prompt';b.classList.remove('done')},3000);
+});
+</script></body></html>
